@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>代码之外的工程账 · 软件工程 · 长篇更新至第七章 · 远行客</title>
-<link rel="stylesheet" href="../reading.css"><header><nav><a href="../">远行客的书房</a><a href="#contents">目录</a><a download href="software-engineering-100k.epub">下载 EPUB</a></nav></header>
-<main><small>软件工程 · 长篇更新至第七章　·　远行客</small><h1>代码之外的工程账</h1><p>给 AI 时代非科班创造者的软件工程全书</p><section id="contents"><strong>目录</strong><div class="toc">
+<link rel="stylesheet" href="../reading.css"><header><nav><a href="../">远行客的书房</a><button id="menu" aria-controls="contents" aria-expanded="false">章节目录</button><a download href="software-engineering-100k.epub">下载 EPUB</a></nav></header>
+<div class="layout"><div id="shade" hidden></div><section id="contents"><strong>章节目录</strong><button id="close" aria-label="关闭目录">关闭</button><div class="toc">
 <ul>
 <li><a href="#section">第一卷 看清战场：写代码变便宜了，工程反而更值钱</a></li>
 <li><a href="#section_1">第一章 写完能跑只是开始——为什么 90% 的软件死在「改第二版」</a></li>
@@ -13,7 +13,7 @@
 <li><a href="#section_38">第七章 别盲目学大厂——模块化单体、微服务与架构演进的真实代价</a></li>
 </ul>
 </div>
-</section>
+</section><main><div class="intro"><img width="110" height="165" alt="书籍封面" src="./software-engineering-100k.png"><div><small>软件工程 · 长篇更新至第七章　·　远行客</small><h1>代码之外的工程账</h1><p>给 AI 时代非科班创造者的软件工程全书</p></div></div>
 <article><h1 id="section">第一卷 看清战场：写代码变便宜了，工程反而更值钱</h1>
 <h1 id="section_1">第一章 写完能跑只是开始——为什么 90% 的软件死在「改第二版」</h1>
 <h2 id="section_2">第一节 半小时跑通的狂喜，和第三周删库的绝望</h2>
@@ -414,4 +414,4 @@
 <p>&gt; 「请按『模块化单体（Modular Monolith）』来设计这个项目的目录结构：所有代码放在同一个仓库、部署为一个主进程；内部按业务领域（比如 <code>ingest/</code>、<code>core/</code>、<code>storage/</code>、<code>publish/</code>）划分为独立子包，每个子包只通过 <code>index</code> / <code>__init__</code> 暴露极少数公开函数，严禁跨模块直接读写对方的内部私有文件。除非某个模块有特殊的重算力（如视频渲染/语音转写）或必须独立扩缩容的刚需，否则绝不拆分成多个网络微服务。」</p>
 <hr />
 <p>至此，<strong>第二卷「地基与边界」</strong>（第 4–7 章）全部完工。从先定数据模型（河床），到按信息隐藏切分模块（高内聚低耦合），到像贝索斯一样用 API 契约锁死边界，再到像 Shopify 一样清醒地守住模块化单体——你手里已经握齐了一套能扛住十万级用户、改几十版都不乱的架构地基。</p>
-<p>地基打好了，下一卷我们进入最接地气的日常保命环节——<strong>第三卷「防崩盘三件套」</strong>：怎么用 Git 拍好时间胶囊、怎么给关键 20% 路径装上自动化测试安全绳、以及怎么算清「技术债」的金融账。</p></article><footer><a href="#contents">返回目录</a>　<a href="../">浏览其他作品</a></footer></main></html>
+<p>地基打好了，下一卷我们进入最接地气的日常保命环节——<strong>第三卷「防崩盘三件套」</strong>：怎么用 Git 拍好时间胶囊、怎么给关键 20% 路径装上自动化测试安全绳、以及怎么算清「技术债」的金融账。</p></article><footer><a href="#contents">返回目录</a>　<a href="../">浏览其他作品</a></footer></main></div><script src="../reader.js"></script></html>
