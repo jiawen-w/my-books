@@ -304,9 +304,12 @@ export default function Home({ offline = false }: { offline?: boolean } = {}) {
                     我的书架<span>每一本，都从我的思考出发。</span>
                   </h1>
                 </div>
-                <button className="primary" onClick={() => setTab("写一本书")}>
-                  <Plus size={18} />
-                  写一本新书
+                <button
+                  className="primary"
+                  onClick={() => setTab(offline ? "知识库" : "写一本书")}
+                >
+                  {offline ? <Search size={18} /> : <Plus size={18} />}
+                  {offline ? "搜索知识库" : "写一本新书"}
                 </button>
               </section>
               <section className="hero">
@@ -320,12 +323,21 @@ export default function Home({ offline = false }: { offline?: boolean } = {}) {
                     长成下一本书。
                   </h2>
                   <p>
-                    给一个话题，从你的书评与创作中寻找线索。
+                    {offline
+                      ? "读一篇示例笔记，或导入自己的书稿。"
+                      : "给一个话题，从你的书评与创作中寻找线索。"}
                     <br />
-                    沿着熟悉的经验，写出一本属于自己的短书。
+                    {offline
+                      ? "输入关键词，就能在书架上找到相关段落。"
+                      : "沿着熟悉的经验，写出一本属于自己的短书。"}
                   </p>
-                  <button onClick={() => setTab("写一本书")}>
-                    开始我的下一本书 <Plus size={16} />
+                  <button
+                    onClick={() =>
+                      offline ? setReader(books[0] || null) : setTab("写一本书")
+                    }
+                  >
+                    {offline ? "开始阅读" : "开始我的下一本书"}{" "}
+                    {offline ? <BookOpen size={16} /> : <Plus size={16} />}
                   </button>
                 </div>
                 <div className="book-art" aria-hidden="true">
@@ -349,14 +361,16 @@ export default function Home({ offline = false }: { offline?: boolean } = {}) {
                     {stats.documents || "—"}
                     <small>篇</small>
                   </strong>
-                  <span>个人原创文章</span>
+                  <span>{offline ? "本地文本" : "个人原创文章"}</span>
                 </div>
                 <div>
                   <strong>
                     {stats.characters
-                      ? (stats.characters / 10000).toFixed(1)
+                      ? stats.characters < 10000
+                        ? stats.characters
+                        : (stats.characters / 10000).toFixed(1)
                       : "—"}
-                    <small>万字</small>
+                    <small>{stats.characters < 10000 ? "字" : "万字"}</small>
                   </strong>
                   <span>知识库积累</span>
                 </div>
@@ -427,7 +441,11 @@ export default function Home({ offline = false }: { offline?: boolean } = {}) {
                     </h3>
                     <p>{b.subtitle}</p>
                     <div className="book-meta">
-                      <span>{(b.words / 10000).toFixed(1)} 万字</span>
+                      <span>
+                        {b.words < 10000
+                          ? b.words + " 字"
+                          : (b.words / 10000).toFixed(1) + " 万字"}
+                      </span>
                       <span>
                         {b.status === "writing"
                           ? `${b.parts?.length || 0}/6 章`
@@ -611,7 +629,24 @@ export default function Home({ offline = false }: { offline?: boolean } = {}) {
                     <small>{d.date?.slice(0, 10)}</small>
                   </div>
                   <h3>{d.title}</h3>
-                  <p>{d.text.slice(0, 280)}…</p>
+                  <p>
+                    {d.text
+                      .slice(
+                        Math.max(
+                          0,
+                          d.text
+                            .toLowerCase()
+                            .indexOf(query.trim().toLowerCase()) - 70,
+                        ),
+                      )
+                      .slice(0, 280)}
+                    {d.text.length > 280 ? "…" : ""}
+                  </p>
+                  {offline && (
+                    <button onClick={() => setReader(books[d.id])}>
+                      阅读原文
+                    </button>
+                  )}
                   {d.url && (
                     <a href={d.url} target="_blank" rel="noreferrer">
                       查看原文
