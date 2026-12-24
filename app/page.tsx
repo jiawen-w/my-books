@@ -30,7 +30,38 @@ type Book = {
   chapters?: string[];
   imported?: boolean;
 };
-export default function Home() {
+export default function Home({ offline = false }: { offline?: boolean } = {}) {
+  const [localDocs, setLocalDocs] = useState<any[]>([
+    {
+      title: "从问题开始读书",
+      text: "读书前先把你想解决的问题写在纸上。读到一半，再看看这个问题有没有变。",
+    },
+    {
+      title: "读书笔记怎么写",
+      text: "隔天合上书，把最想告诉朋友的一个例子写下来。",
+    },
+    {
+      title: "读书之后",
+      text: "用一次具体行动检验书里的建议，记下它在什么条件下失效。",
+    },
+  ]);
+  async function importFiles(files: File[]) {
+    try {
+      const entries = await Promise.all(
+        files.map(async (f) => ({
+          title: f.name.replace(/\.(md|txt)$/i, ""),
+          text: await f.text(),
+        })),
+      );
+      if (!entries.length) return;
+      setLocalDocs((prev) => [...entries, ...prev]);
+      setTab("书架");
+      setFilter("全部");
+      setShelfQuery("");
+    } catch {
+      setError("读取文件失败，请选择 UTF-8 文本。");
+    }
+  }
   const [tab, setTab] = useState("书架"),
     [books, setBooks] = useState<Book[]>([]),
     [stats, setStats] = useState<any>({}),
@@ -48,6 +79,26 @@ export default function Home() {
   const active = useRef(false);
   async function load() {
     try {
+      if (offline) {
+        setBooks(
+          localDocs.map((d, i) => ({
+            id: "local-" + i,
+            title: d.title,
+            content: d.text,
+            words: Array.from(d.text.replace(/\s/g, "")).length,
+            subtitle: d.text.slice(0, 42),
+            topic: d.title,
+            created_at: "",
+            imported: true,
+          })),
+        );
+        setStats({
+          documents: localDocs.length,
+          characters: localDocs.reduce((a, d) => a + d.text.length, 0),
+        });
+        setLoaded(true);
+        return;
+      }
       const r = await fetch("/api/library");
       if (!r.ok) throw Error("书架加载失败，请刷新重试。");
       const d: any = await r.json();
@@ -61,10 +112,22 @@ export default function Home() {
   }
   useEffect(() => {
     load();
-  }, []);
+  }, [localDocs]);
   useEffect(() => {
     if (!query.trim()) {
       setResults([]);
+      return;
+    }
+    if (offline) {
+      setResults(
+        localDocs
+          .map((d, id) => ({ ...d, id, kind: "本地文本" }))
+          .filter((d) =>
+            (d.title + d.text)
+              .toLowerCase()
+              .includes(query.trim().toLowerCase()),
+          ),
+      );
       return;
     }
     const c = new AbortController();
@@ -82,7 +145,7 @@ export default function Home() {
       clearTimeout(t);
       c.abort();
     };
-  }, [query]);
+  }, [query, localDocs]);
   async function write(existing?: Book) {
     if (active.current) return;
     active.current = true;
@@ -145,7 +208,7 @@ export default function Home() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <a className="brand" href="/">
+        <a className="brand" href="./">
           <div className="brandmark">
             <BookOpen size={23} />
           </div>
@@ -204,6 +267,34 @@ export default function Home() {
           </div>
         </header>
         <main>
+          {offline && (
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 12,
+                alignItems: "center",
+                marginBottom: 24,
+              }}
+            >
+              <label className="primary" style={{ cursor: "pointer" }}>
+                导入书稿
+                <input
+                  style={{ maxWidth: 145 }}
+                  type="file"
+                  multiple
+                  accept=".md,.txt"
+                  onChange={(e) => {
+                    importFiles(Array.from(e.target.files || []));
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <span className="muted">
+                公开体验版 · Markdown 和 TXT 仅在当前页面读取，刷新后清除。
+              </span>
+            </div>
+          )}
           {tab === "书架" && (
             <>
               <section className="heading">
@@ -423,8 +514,13 @@ export default function Home() {
                   </button>
                   {!ready && (
                     <p className="notice">
-                      书架与知识检索已可使用。自动写书需先配置服务端
-                      OPENAI_API_KEY。
+                      {offline ? (
+                        <a href="https://github.com/jiawen-w/my-books#启用写作">
+                          此公开版支持阅读与检索。自动写书需要独立部署服务端，查看指南。
+                        </a>
+                      ) : (
+                        "自动写书需先配置服务端 OPENAI_API_KEY。"
+                      )}
                     </p>
                   )}
                   <div role="status" className="progress">
@@ -472,8 +568,15 @@ export default function Home() {
                   <span className="eyebrow">YOUR KNOWLEDGE, CONNECTED</span>
                   <h1>积累，都是素材。</h1>
                   <p>
-                    已导入 {stats.douban || 0} 篇豆瓣书评与 {stats.zhihu || 0}{" "}
-                    篇知乎创作。
+                    {offline ? (
+                      `共 ${localDocs.length} 篇本地文本`
+                    ) : (
+                      <>
+                        {" "}
+                        已导入 {stats.douban || 0} 篇豆瓣书评与{" "}
+                        {stats.zhihu || 0} 篇知乎创作。
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
@@ -487,7 +590,9 @@ export default function Home() {
                 />
               </section>
               <p className="muted">
-                当前为本地知识库的导入快照；目录更新后需重新同步到站点。
+                {offline
+                  ? "搜索示例和已导入的书稿。"
+                  : "当前为本地知识库的导入快照；目录更新后需重新同步到站点。"}
               </p>
               {!query && (
                 <div className="empty">
@@ -507,9 +612,11 @@ export default function Home() {
                   </div>
                   <h3>{d.title}</h3>
                   <p>{d.text.slice(0, 280)}…</p>
-                  <a href={d.url} target="_blank" rel="noreferrer">
-                    查看原文
-                  </a>
+                  {d.url && (
+                    <a href={d.url} target="_blank" rel="noreferrer">
+                      查看原文
+                    </a>
+                  )}
                 </article>
               ))}
             </>

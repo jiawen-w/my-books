@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "node scripts/import.mjs && vinext dev",
     "build": "node scripts/import.mjs && vinext build",
-    "check": "node scripts/import.mjs && tsc --noEmit"
+    "check": "node scripts/import.mjs && tsc --noEmit",
+    "pages": "vite build pages --config pages/vite.config.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.31.0",
