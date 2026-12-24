@@ -1,6 +1,6 @@
 export default {
   base: "./",
-  publicDir: false,
+  publicDir: "library",
   esbuild: { jsx: "automatic" },
   build: { outDir: "../docs", emptyOutDir: true },
 };

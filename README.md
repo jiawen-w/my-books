@@ -1,6 +1,10 @@
 # My Books · 私人书房
 
-[直接打开公开书房](https://jiawen-w.github.io/my-books/) · 无需登录。可以导入 Markdown 或 TXT 在当前标签页阅读和检索。公开版不调用付费接口。运行 `npm run pages` 生成 docs/，通过 GitHub Pages 发布该目录。
+[打开远行客的书房](https://jiawen-w.github.io/my-books/) · 在线阅读或下载《在轮下之外》《大脑这台老机器》《不写公式读懂机器学习》《代码之外的工程账》（速通本与长篇连载）。运行 `npm run pages` 生成 docs/。
+
+电子书正文、EPUB 和封面仅供阅读下载，不属于本仓库 MIT 代码许可范围。版权归作者及相应权利人所有。
+
+## 自行部署写作系统
 
 从自己的书评和文章里找素材，围绕一个话题写一本中文短书。可以先输入「读书」试试知识库检索，打开《读完之后》体验阅读和 Markdown 下载。
 

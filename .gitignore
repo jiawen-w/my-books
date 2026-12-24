@@ -50,3 +50,5 @@ yarn-error.log*
 /.openai/
 *.epub
 *.tar.gz
+!/pages/library/books/*.epub
+!/docs/books/*.epub
